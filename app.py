@@ -89,3 +89,5 @@ class Window(QMainWindow):
   threading.Thread(target=run,daemon=True).start()
 if __name__=="__main__":
  app=QApplication(sys.argv); app.setApplicationName("JARVIS"); app.setOrganizationName("RexStudios"); app.setFont(QFont("Segoe UI",10)); w=Window(); w.show(); sys.exit(app.exec())
+
+# Build trigger: JARVIS Windows installer
