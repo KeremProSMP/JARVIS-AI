@@ -1,0 +1,39 @@
+name: JARVIS Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app.py", "requirements.txt", "installer.iss", ".github/workflows/windows-installer.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+      - name: Build app
+        run: pyinstaller --noconfirm --clean --windowed --onefile --name JARVIS app.py
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc installer.iss
+          if (!(Test-Path "installer-output\JARVIS-Setup.exe")) { throw "Setup EXE was not created" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-Windows-Installer
+          path: installer-output/JARVIS-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
